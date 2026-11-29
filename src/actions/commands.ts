@@ -7,7 +7,7 @@ import { MoreToggle, SessionsView, ViewState } from "../view";
 const layouts: { label: string; detail: string; value: ViewState["layout"] }[] = [
   { label: "Compact", detail: "Name · time", value: "compact" },
   { label: "Detailed", detail: "Name · PR · branch · worktree · where it runs · time", value: "detailed" },
-  { label: "Branch first", detail: "Branch · name · time", value: "branchFirst" },
+  { label: "Branch first", detail: "Branch · PR · name · time", value: "branchFirst" },
 ];
 
 export const registerCommands = (
