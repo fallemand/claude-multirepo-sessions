@@ -23,7 +23,7 @@ This puts them all in one place and takes you straight to the code. [Why I built
 ## ✨ Features
 
 - **All projects, one list**: sessions grouped by project, worktrees under their repo, live ones on top. The Explorer badge counts the ones waiting for you.
-- **One click to the code**: opens the session's worktree and branch in VS Code and resumes it in a terminal or a Claude tab.
+- **One click to the code**: resumes the session in its worktree and branch, in a terminal or a Claude tab. Worktree sessions resume in their repo's window, so worktrees don't pile up as windows; Open in New Window opens the worktree itself.
 - **No duplicate windows**: folder already open? That window comes to the front. Session already running? You land in its terminal.
 - **Worktree aware**: never switches your checkout under you. Offers a worktree for the session's branch instead.
 

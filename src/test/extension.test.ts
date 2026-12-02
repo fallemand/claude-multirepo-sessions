@@ -1,5 +1,5 @@
 import * as assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import type { SessionsView } from "../view";
@@ -80,6 +80,26 @@ suite("extension", () => {
       "--resume alpha-past",
     );
     // Resumed here, so nothing was handed off to another window.
+    assert.equal(existsSync(join(sharedDir, "handoff.json")), false);
+  });
+
+  test("resumes a worktree session in a terminal of its repo's window, even for a Claude tab", async () => {
+    const live = tree.sessions.find((s) => s.id === "alpha-live");
+    assert.ok(live);
+    const args = join(fx.root, "claude-args");
+    rmSync(args, { force: true });
+    await vscode.commands.executeCommand("multirepoSessions.resumeInEditor", {
+      ...live,
+      status: "ended",
+      pid: undefined,
+    });
+
+    const terminal = vscode.window.terminals.find((t) => t.name === "Live in worktree");
+    assert.equal((terminal?.creationOptions as vscode.TerminalOptions | undefined)?.cwd, fx.worktree);
+    assert.equal(
+      await until(() => existsSync(args) && readFileSync(args, "utf8").trim(), "claude to run"),
+      "--resume alpha-live",
+    );
     assert.equal(existsSync(join(sharedDir, "handoff.json")), false);
   });
 });
