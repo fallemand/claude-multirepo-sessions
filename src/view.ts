@@ -48,7 +48,9 @@ const ago = (date: Date) => {
   if (minutes < 1) return "now";
   if (minutes < 60) return `${minutes}m`;
   const hours = Math.round(minutes / 60);
-  return hours < 24 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+  if (hours < 24) return `${hours}h`;
+  const days = Math.round(hours / 24);
+  return days < 14 ? `${days}d` : `${Math.round(days / 7)}w`;
 };
 
 const byRecent = (a: Session, b: Session) =>
