@@ -12,10 +12,12 @@ import { ancestors, otherWindows, sharedDir, thisWindow, WindowInfo } from "./wi
 
 type Target = "editor" | "terminal";
 // `window` targets one window by pid (else any window with `folder`); `shellPid` shows that existing terminal.
+// `cwd` is where the session resumes when not `folder`: a worktree of the repo in `folder`.
 type Handoff = {
   sessionId: string;
   name: string;
   folder: string;
+  cwd?: string;
   target: Target;
   createdAt: number;
   window?: number;
@@ -212,18 +214,31 @@ const revealLive = async (s: Session) => {
 
 // VS Code can't open a second window on a folder that is already open, so stay here when it is this window's folder.
 const goTo = async (s: Session, folder: string, target: Target, resume: boolean, newWindow: boolean) => {
-  if (isHere(folder, target) && (!newWindow || workspacePaths().includes(folder))) {
-    log.info(`${folder} is open in this window`);
-    if (resume) await resumeHere(s, target, folder);
+  const others = otherWindows();
+  // A worktree no window has open resumes in a terminal in its repo's window: a window per worktree piles them up in
+  // Recent. A Claude tab only runs in the window's folder, so it can't resume there.
+  const repo = s.repo?.path;
+  const viaRepo =
+    resume &&
+    !newWindow &&
+    !!repo &&
+    !ownsFolder(repo, folder) &&
+    ![workspacePaths(), ...others.map((w) => w.folders)].some((folders) => folders.includes(folder));
+  const home = viaRepo ? repo : folder;
+  const to: Target = viaRepo ? "terminal" : target;
+  if (isHere(home, to) && (!newWindow || workspacePaths().includes(home))) {
+    log.info(`${home} is open in this window`);
+    if (resume) await resumeHere(s, to, folder);
     return;
   }
   // Another window with this folder (or, for a terminal, a folder containing it): focus it and resume there.
-  const owner = otherWindows().find((w) => opensIn(w.folders, folder, target));
-  if (resume) writeHandoff({ sessionId: s.id, name: s.name, folder, target, window: owner?.pid });
+  const owner = others.find((w) => opensIn(w.folders, home, to));
+  if (resume)
+    writeHandoff({ sessionId: s.id, name: s.name, folder: home, cwd: folder, target: to, window: owner?.pid });
   log.info(
-    `Opening ${folder} in ${owner ? `window ${owner.pid}` : "a new window"}${resume ? `, handing off ${s.id} (${target})` : ""}`,
+    `Opening ${home} in ${owner ? `window ${owner.pid}` : "a new window"}${resume ? `, handing off ${s.id} (${to} in ${folder})` : ""}`,
   );
-  if (!owner || !(await focusWindow(owner))) await openWindow(folder);
+  if (!owner || !(await focusWindow(owner))) await openWindow(home);
 };
 
 export const openSession = async (s: Session, opts: { newWindow?: boolean; target?: Target }): Promise<void> => {
@@ -281,7 +296,10 @@ export const consumeHandoff = async (): Promise<void> => {
         if (!(await showTerminal([handoff.shellPid]))) log.info(`Terminal ${handoff.shellPid} is gone`);
         return;
       }
-      return resumeHere({ id: handoff.sessionId, name: handoff.name, cwd: handoff.folder }, handoff.target);
+      return resumeHere(
+        { id: handoff.sessionId, name: handoff.name, cwd: handoff.cwd ?? handoff.folder },
+        handoff.target,
+      );
     }
   } finally {
     consuming = false;
