@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/fallemand/claude-multirepo-sessions/compare/v0.3.1...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* Resume worktree sessions in the repo's window ([#27](https://github.com/fallemand/claude-multirepo-sessions/issues/27)) ([64fc4a0](https://github.com/fallemand/claude-multirepo-sessions/commit/64fc4a02373fffed3554f0942961276bab0ff470))
+
+
+### Bug Fixes
+
+* Show the logo on a dark Marketplace banner ([#21](https://github.com/fallemand/claude-multirepo-sessions/issues/21)) ([3c47971](https://github.com/fallemand/claude-multirepo-sessions/commit/3c47971dd661ac8d0fbbdd115822db2132a9f2e8))
+* Show weeks for sessions older than two weeks ([#26](https://github.com/fallemand/claude-multirepo-sessions/issues/26)) ([979532e](https://github.com/fallemand/claude-multirepo-sessions/commit/979532ef085c266403fe68c44e26b74d97c32ace))
+
 ## [0.3.1](https://github.com/fallemand/claude-multirepo-sessions/compare/v0.3.0...v0.3.1) (2026-11-25)
 
 
