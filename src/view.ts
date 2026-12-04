@@ -125,7 +125,7 @@ const row = (s: Session, { layout, groupBy }: ViewState) => {
         description: join(repo, pr, branch, s.worktree && "worktree", where[s.entrypoint], ago(s.updatedAt)),
       };
     case "branchFirst":
-      return { label: branch, description: join(repo, s.name, ago(s.updatedAt)) };
+      return { label: branch, description: join(repo, pr, s.name, ago(s.updatedAt)) };
   }
 };
 
