@@ -41,6 +41,11 @@ export const registerCommands = (
       await vscode.env.clipboard.writeText(s.id);
       vscode.window.setStatusBarMessage("Copied session ID", 2000);
     },
+    copyBranch: async (s: Session) => {
+      if (!s.branch) return;
+      await vscode.env.clipboard.writeText(s.branch);
+      vscode.window.setStatusBarMessage(`Copied ${s.branch}`, 2000);
+    },
     // A new GitHub issue with the versions filled in, so it works in any VS Code fork.
     sendFeedback: () => {
       const { version, bugs } = extension.packageJSON;

@@ -159,6 +159,10 @@
         "title": "Copy Session ID"
       },
       {
+        "command": "multirepoSessions.copyBranch",
+        "title": "Copy Branch Name"
+      },
+      {
         "command": "multirepoSessions.revealTranscript",
         "title": "Reveal Transcript"
       },
@@ -253,9 +257,14 @@
           "group": "3_info@1"
         },
         {
+          "command": "multirepoSessions.copyBranch",
+          "when": "view == multirepoSessions.list && viewItem =~ /hasBranch/",
+          "group": "3_info@2"
+        },
+        {
           "command": "multirepoSessions.revealTranscript",
           "when": "view == multirepoSessions.list && viewItem =~ /^session/",
-          "group": "3_info@2"
+          "group": "3_info@3"
         }
       ],
       "commandPalette": [
@@ -281,6 +290,10 @@
         },
         {
           "command": "multirepoSessions.copyId",
+          "when": "false"
+        },
+        {
+          "command": "multirepoSessions.copyBranch",
           "when": "false"
         },
         {

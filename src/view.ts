@@ -189,7 +189,9 @@ const sessionItem = (s: Session, state: ViewState) => {
     id: s.id,
     description,
     tooltip: tooltip(s),
-    contextValue: ["session", needsWorktree(s) && "needsWorktree", s.pr && "hasPr"].filter(Boolean).join("."),
+    contextValue: ["session", needsWorktree(s) && "needsWorktree", s.pr && "hasPr", s.branch && "hasBranch"]
+      .filter(Boolean)
+      .join("."),
     command: { command: "multirepoSessions.open", title: "Open Session", arguments: [s] },
   });
 };

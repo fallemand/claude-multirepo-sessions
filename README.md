@@ -43,7 +43,7 @@ Needs the [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI. Opt
 | `multirepoSessions.maxProjects`     | `5`        | Projects shown before `N more projects`. The current one and those with live sessions always show |
 | `multirepoSessions.maxPastSessions` | `10`       | Past sessions shown per project before `Load N more`                                              |
 
-The section's toolbar filters live sessions, groups by status and picks a row layout. Right-click a session to open it in a new window, resume it the other way, open its PR or copy its ID.
+The section's toolbar filters live sessions, groups by status and picks a row layout. Right-click a session to open it in a new window, resume it the other way, open its PR, copy its ID or copy its branch name.
 
 ## 🔒 Privacy
 
