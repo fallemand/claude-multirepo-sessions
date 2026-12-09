@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/fallemand/claude-multirepo-sessions/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* Ask for a rating once ([#29](https://github.com/fallemand/claude-multirepo-sessions/issues/29)) ([0adf846](https://github.com/fallemand/claude-multirepo-sessions/commit/0adf84644882ce58dc33c9ac2b4bfe4f2e3ac39e))
+* Name the listing after what people search for ([#28](https://github.com/fallemand/claude-multirepo-sessions/issues/28)) ([aeac5e1](https://github.com/fallemand/claude-multirepo-sessions/commit/aeac5e12a1926c62e0f4e4f8177822e1404b0f9a))
+
 ## [0.4.0](https://github.com/fallemand/claude-multirepo-sessions/compare/v0.3.1...v0.4.0) (2026-12-02)
 
 
