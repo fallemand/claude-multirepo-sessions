@@ -10,11 +10,34 @@ const layouts: { label: string; detail: string; value: ViewState["layout"] }[] =
   { label: "Branch first", detail: "Branch · name · time", value: "branchFirst" },
 ];
 
+const ratingAfterOpens = 10;
+
+// Asks once, when a window starts: an open often lands in another window, where a notification here goes unseen.
+// Only the focused one, since a restart restores several windows at once. Links to the marketplace this editor installs from: VS Code uses the Marketplace, its forks Open VSX.
+export const askForRating = async ({ extension, globalState }: vscode.ExtensionContext) => {
+  const due = globalState.get("sessionsOpened", 0) >= ratingAfterOpens && !globalState.get("askedForRating");
+  if (!due || !vscode.window.state.focused) return;
+  await globalState.update("askedForRating", true);
+  const rate = await vscode.window.showInformationMessage(
+    "Is Multi-Repo Sessions saving you time? A quick rating helps others find it.",
+    "Rate",
+  );
+  if (!rate) return;
+  const url = vscode.env.uriScheme.startsWith("vscode")
+    ? `https://marketplace.visualstudio.com/items?itemName=${extension.id}&ssr=false#review-details`
+    : `https://open-vsx.org/extension/${extension.id.replace(".", "/")}/reviews`;
+  void vscode.env.openExternal(vscode.Uri.parse(url));
+};
+
 export const registerCommands = (
   tree: SessionsView,
   refresh: () => Promise<void>,
-  extension: vscode.Extension<unknown>,
+  context: vscode.ExtensionContext,
 ): vscode.Disposable[] => {
+  const open = async (s: Session, options: Parameters<typeof openSession>[1]) => {
+    await openSession(s, options);
+    await context.globalState.update("sessionsOpened", context.globalState.get("sessionsOpened", 0) + 1);
+  };
   const commands = {
     refresh,
     showLiveOnly: () => tree.setState({ filter: "live" }),
@@ -29,10 +52,10 @@ export const registerCommands = (
       if (picked) tree.setState({ layout: picked.value });
     },
     toggleMore: (toggle: MoreToggle) => tree.toggleMore(toggle),
-    open: (s: Session) => openSession(s, {}),
-    openInNewWindow: (s: Session) => openSession(s, { newWindow: true }),
-    resumeInEditor: (s: Session) => openSession(s, { target: "editor" }),
-    resumeInTerminal: (s: Session) => openSession(s, { target: "terminal" }),
+    open: (s: Session) => open(s, {}),
+    openInNewWindow: (s: Session) => open(s, { newWindow: true }),
+    resumeInEditor: (s: Session) => open(s, { target: "editor" }),
+    resumeInTerminal: (s: Session) => open(s, { target: "terminal" }),
     openPr,
     createWorktree: openInWorktree,
     revealTranscript: (s: Session) =>
@@ -43,7 +66,7 @@ export const registerCommands = (
     },
     // A new GitHub issue with the versions filled in, so it works in any VS Code fork.
     sendFeedback: () => {
-      const { version, bugs } = extension.packageJSON;
+      const { version, bugs } = context.extension.packageJSON;
       const body = `\n\n---\nMulti-Repo Sessions ${version} · ${vscode.env.appName} ${vscode.version} · ${process.platform} ${process.arch}`;
       void vscode.env.openExternal(vscode.Uri.parse(`${bugs.url}/new?body=${encodeURIComponent(body)}`));
     },
