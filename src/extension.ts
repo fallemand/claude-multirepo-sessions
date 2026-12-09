@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { registerCommands } from "./actions/commands";
+import { askForRating, registerCommands } from "./actions/commands";
 import { consumeHandoff } from "./actions/open";
 import { registerWindow } from "./actions/windows";
 import { log } from "./log";
@@ -66,6 +66,7 @@ export const activate = (context: vscode.ExtensionContext) => {
     `Activated in ${vscode.workspace.workspaceFolders?.map(({ uri }) => uri.fsPath).join(", ") || "a window without folder"}`,
   );
   void consumeHandoff();
+  void askForRating(context);
 
   context.subscriptions.push(
     view,
@@ -79,7 +80,7 @@ export const activate = (context: vscode.ExtensionContext) => {
     vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("multirepoSessions") && tree.rerender()),
     new vscode.Disposable(() => clearInterval(poll)),
     vscode.window.onDidChangeWindowState(({ focused }) => focused && void consumeHandoff()),
-    ...registerCommands(tree, refresh, context.extension),
+    ...registerCommands(tree, refresh, context),
   );
   // Integration tests read the tree directly.
   return context.extensionMode === vscode.ExtensionMode.Test ? { tree } : undefined;
