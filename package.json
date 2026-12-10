@@ -1,7 +1,7 @@
 {
   "name": "claude-multirepo-sessions",
   "displayName": "Multi-Repo Sessions for Claude Code: History, Resume & Worktrees",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Browse and resume your Claude Code session history across all your repos. One click opens a session in its worktree and resumes it.",
   "categories": [
     "AI",
