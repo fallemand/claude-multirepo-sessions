@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Every dependency is a devDependency (only dist/ ships), so these never
+  # release: the prefix keeps Release Please quiet. Majors open one PR per
+  # dependency so a breaking change doesn't block the rest.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore"
+    ignore:
+      # Must match engines.vscode; bump both by hand.
+      - dependency-name: "@types/vscode"
+      # Follows .node-version; bump both by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Vite+ is pinned to one exact version and ships the toolchain
+      # (Oxfmt, Oxlint, Vitest), so a bump can change check results.
+      vite-plus:
+        patterns: ["vite-plus", "vite", "vite-*"]
+      # Dependabot puts a package in the group it rates most specific, so
+      # exclude the pattern group above.
+      minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ["vite-plus", "vite", "vite-*"]
