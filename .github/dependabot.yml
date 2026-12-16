@@ -36,12 +36,22 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:
-      # Vite+ is pinned to one exact version and ships the toolchain
-      # (Oxfmt, Oxlint, Vitest), so a bump can change check results.
+      # Pinned to one exact version and ships the toolchain (Oxfmt, Oxlint,
+      # Vitest, the TypeScript check), so its PR is the one that can change
+      # `pnpm check` results. Kept out of the catch-all to review on its own.
       vite-plus:
-        patterns: ["vite-plus", "vite", "vite-*"]
+        patterns: ["vite-plus"]
+      # Integration test stack; test-cli drives test-electron.
+      vscode-test:
+        patterns: ["@vscode/test-*", "@types/mocha"]
+        update-types: [minor, patch]
+      # Only run on release, so CI doesn't exercise them: a separate PR makes
+      # it easy to check `pnpm package` before merging.
+      publish-tooling:
+        patterns: ["@vscode/vsce", "ovsx"]
+        update-types: [minor, patch]
       # Dependabot puts a package in the group it rates most specific, so
-      # exclude the pattern group above.
+      # exclude the groups above.
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["vite-plus", "vite", "vite-*"]
+        exclude-patterns: ["vite-plus", "@vscode/test-*", "@types/mocha", "@vscode/vsce", "ovsx"]
